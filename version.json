@@ -1,0 +1,8 @@
+{
+    "buildId": "330d8ed209c1492598b49cc13e721b9a",
+    "version": "2.2",
+    "loader": "19.loader.js",
+    "data": "19.data",
+    "framework": "19.framework.js",
+    "wasm": "19.wasm"
+}
