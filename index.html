@@ -18,7 +18,8 @@
     }
   </script>
   <style>
-    :root { color-scheme: dark; font-family: system-ui, -apple-system, sans-serif; }
+    :root { color-scheme: dark; font-family: 'Gemunu', system-ui, sans-serif; }
+    @font-face{font-family:Gemunu;src:url('TemplateData/gemunu-si.woff2') format('woff2');font-weight:800;font-display:swap;unicode-range:U+0D80-0DFF,U+200C-200D;}
     * { box-sizing: border-box; }
     html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; overscroll-behavior: none; background: #0b211e; }
     #unity-container, #unity-container.unity-mobile { position: fixed; inset: 0; width: 100%; height: 100%; margin: 0; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); transform: none; display: grid; place-items: center; overflow: hidden; }
@@ -37,8 +38,8 @@
     }
     .gpl-track { width: min(330px, 80vw); height: 9px; background: #ffffff24; border-radius: 20px; overflow: hidden; }
     #gpl-progress { height: 100%; width: 0; background: #ffdb55; border-radius: 20px; transition: width .15s linear; }
-    #gpl-status, #gpl-hint { margin: 13px 0; color: #e1efea; font-size: 14px; max-width: 320px; }
-    .gpl-button { border: 0; border-radius: 9px; background: #ffdb55; color: #162d29; padding: 12px 22px; font: 800 15px system-ui, sans-serif; cursor: pointer; touch-action: manipulation; }
+    #gpl-status, #gpl-hint { margin: 13px 0; color: #e1efea; font-size: 20px; font-weight: 800; max-width: 320px; }
+    .gpl-button { border: 0; border-radius: 9px; background: #ffdb55; color: #162d29; padding: 12px 22px; font: 800 20px Gemunu, system-ui, sans-serif; cursor: pointer; touch-action: manipulation; }
     #gpl-fullscreen { position: absolute; z-index: 4; top: 8px; left: 66%; transform: translateX(-50%); width: 32px; height: 32px; border: 1px solid #ffffff70; border-radius: 8px; background: #102d29b8; color: #fff; font-size: 23px; cursor: pointer; touch-action: manipulation; }
     #gpl-retry { margin-top: 12px; }
     @media (max-height: 500px) {
@@ -57,7 +58,7 @@
         <img class="nara-logo" src="TemplateData/narammala-logo.png" alt="නාරම්මල Cricket Mania — Powered by Anja">
         <div class="gpl-track" role="progressbar" aria-label="Game loading" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="gpl-progress"></div></div>
         <p id="gpl-status">නවතම අනුවාදය පරීක්ෂා කරමින්…</p>
-        <p id="gpl-version">V2.5</p>
+        <p id="gpl-version">V2.6</p>
         <button id="gpl-retry" class="gpl-button" hidden>නැවත උත්සාහ කරන්න</button>
       </div>
       <button id="gpl-fullscreen" title="Fullscreen" aria-label="Enter or exit fullscreen" hidden>⛶</button>
@@ -144,7 +145,7 @@
 
     // A version manifest is fetched afresh on every launch. The public URL stays the same.
     // Each export receives a new release ID, so a cached shell can still locate the newest files.
-    const shellRelease = '1e1400ad6ea648f2b4634e4b3e2e2db1';
+    const shellRelease = '5964bb14b60a4396967cbfc48e569141';
     function validateRelease(manifest) {
       if (!manifest || !/^[a-f0-9]{32}$/.test(manifest.buildId || '') ||
           typeof manifest.version !== 'string' || !/^[0-9]+(?:\.[0-9]+){1,3}$/.test(manifest.version)) {
