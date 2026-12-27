@@ -1,150 +1,180 @@
 <!DOCTYPE html>
 <html lang="en-us">
-  <head>
-    <meta charset="utf-8">
-    <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
-    <title>Unity Web Player | Gama Premier League</title>
-    <link rel="shortcut icon" href="TemplateData/favicon.ico">
-    <link rel="stylesheet" href="TemplateData/style.css">
-  </head>
-  <body>
-    <div id="unity-container" class="unity-desktop">
-      <div id="unity-fullscreen-container">
-        <canvas id="unity-canvas" width="960" height="600" tabindex="-1"></canvas>
-        <div id="unity-loading-container">
-          <div id="unity-loading-bar">
-            <div id="unity-logo"></div>
-            <div id="unity-progress-bar-empty">
-              <div id="unity-progress-bar-full"></div>
-            </div>
-          </div>
-        </div>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#102d29">
+  <title>Gama Premier League</title>
+  <link rel="shortcut icon" href="TemplateData/favicon.ico">
+  <link rel="stylesheet" href="TemplateData/style.css">
+  <script>
+    // Temporary Unity JSPI touch workaround. Remove when the engine bug is fixed.
+    window.gplMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+      (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    if (window.gplMobile && typeof WebAssembly !== 'undefined') {
+      try { delete WebAssembly.promising; delete WebAssembly.Suspending; } catch (e) {
+        console.warn('GPL: JSPI workaround unavailable', e);
+      }
+    }
+  </script>
+  <style>
+    :root { color-scheme: dark; font-family: system-ui, -apple-system, sans-serif; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #0b211e; }
+    #unity-container { position: fixed; inset: 0; width: 100%; height: 100%; transform: none; }
+    #unity-fullscreen-container { position: absolute; inset: 0; width: 100%; height: 100%; display: grid; place-items: center; background: #0b211e; overflow: hidden; }
+    #unity-fullscreen-container:fullscreen { width: 100%; height: 100%; }
+    #unity-canvas, #unity-canvas.unity-mobile { display: block; width: 100%; height: 100%; max-width: 100%; max-height: 100%; background: #102d29; outline: none; touch-action: none; }
+    #unity-warning { position: absolute; z-index: 20; top: 0; left: 50%; transform: translateX(-50%); max-width: 90%; }
+    #gpl-loading, #gpl-rotate { position: absolute; inset: 0; z-index: 5; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px; padding-top: max(24px, env(safe-area-inset-top)); padding-bottom: max(24px, env(safe-area-inset-bottom)); text-align: center; color: #fff; background: radial-gradient(ellipse at 50% 20%, #245b49 0, #102d29 60%, #081c19 100%); }
+    [hidden] { display: none !important; }
+    .gpl-brand { font-family: Impact, 'Arial Black', sans-serif; font-size: clamp(44px, 11vw, 86px); font-style: italic; font-weight: 900; letter-spacing: .015em; color: #ffdb55; line-height: .95; text-shadow: 3px 4px #071c1a; }
+    .gpl-sub { font-weight: 900; font-style: italic; font-size: clamp(15px, 4vw, 24px); margin: 9px 0 22px; letter-spacing: .05em; }
+    .gpl-track { width: min(330px, 80vw); height: 9px; background: #ffffff24; border-radius: 20px; overflow: hidden; }
+    #gpl-progress { height: 100%; width: 0; background: #ffdb55; border-radius: 20px; transition: width .15s linear; }
+    #gpl-status, #gpl-hint { margin: 13px 0; color: #e1efea; font-size: 14px; max-width: 320px; }
+    .gpl-button { border: 0; border-radius: 9px; background: #ffdb55; color: #162d29; padding: 12px 22px; font: 800 15px system-ui, sans-serif; cursor: pointer; touch-action: manipulation; }
+    #gpl-fullscreen { position: absolute; z-index: 4; bottom: max(10px, env(safe-area-inset-bottom)); right: max(10px, env(safe-area-inset-right)); width: 38px; height: 38px; border: 1px solid #ffffff70; border-radius: 8px; background: #102d29b8; color: #fff; font-size: 23px; cursor: pointer; touch-action: manipulation; }
+    #gpl-phone { width: 37px; height: 63px; border: 3px solid #ffdb55; border-radius: 9px; transform: rotate(35deg); margin: 4px 0 20px; }
+    #gpl-rotate h2 { font-size: 22px; margin: 0; }
+    #gpl-retry { margin-top: 12px; }
+  </style>
+</head>
+<body>
+  <div id="unity-container">
+    <div id="unity-fullscreen-container">
+      <canvas id="unity-canvas" width="960" height="600" tabindex="-1" aria-label="Gama Premier League game"></canvas>
+      <div id="gpl-loading" role="status" aria-live="polite">
+        <div class="gpl-brand">GAMA</div>
+        <div class="gpl-sub">PREMIER LEAGUE</div>
+        <div class="gpl-track" role="progressbar" aria-label="Game loading" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="gpl-progress"></div></div>
+        <p id="gpl-status">Loading game… 0%</p>
+        <button id="gpl-retry" class="gpl-button" hidden>TRY AGAIN</button>
       </div>
-      <div id="unity-warning"> </div>
-      <div id="unity-footer">
-        <div id="unity-logo-title-footer"></div>
-        <div id="unity-fullscreen-button"></div>
-        <div id="unity-build-title">Gama Premier League</div>
+      <div id="gpl-rotate" hidden>
+        <div class="gpl-brand">GAMA</div>
+        <div class="gpl-sub">PREMIER LEAGUE</div>
+        <div id="gpl-phone" aria-hidden="true"></div>
+        <h2>Rotate your phone</h2>
+        <p id="gpl-hint">For the best cricket experience, play in landscape mode.</p>
+        <button id="gpl-start" class="gpl-button">PLAY FULLSCREEN</button>
       </div>
+      <button id="gpl-fullscreen" title="Fullscreen" aria-label="Enter or exit fullscreen" hidden>⛶</button>
+      <div id="unity-warning"></div>
     </div>
-    <script>
-      let canvas = document.querySelector("#unity-canvas");
-      let fullscreenContainer = document.querySelector("#unity-fullscreen-container");
+  </div>
+  <script>
+    const canvas = document.getElementById('unity-canvas');
+    const fullscreenContainer = document.getElementById('unity-fullscreen-container');
+    const loading = document.getElementById('gpl-loading');
+    const rotate = document.getElementById('gpl-rotate');
+    const fullscreenButton = document.getElementById('gpl-fullscreen');
+    const start = document.getElementById('gpl-start');
+    const progress = document.getElementById('gpl-progress');
+    const status = document.getElementById('gpl-status');
+    const hint = document.getElementById('gpl-hint');
+    const retry = document.getElementById('gpl-retry');
+    const mobile = window.gplMobile;
+    const portrait = window.matchMedia('(orientation: portrait)');
+    let ready = false;
+    let enteringFullscreen = false;
+    if (mobile) {
+      document.getElementById('unity-container').classList.add('unity-mobile');
+      canvas.classList.add('unity-mobile');
+    }
 
-      // Shows a temporary message banner/ribbon for a few seconds, or
-      // a permanent error message on top of the canvas if type=='error'.
-      // If type=='warning', a yellow highlight color is used.
-      // Modify or remove this function to customize the visually presented
-      // way that non-critical warnings and error messages are presented to the
-      // user.
-      function unityShowBanner(msg, type) {
-        var warningBanner = document.querySelector("#unity-warning");
-        function updateBannerVisibility() {
-          warningBanner.style.display = warningBanner.children.length ? 'block' : 'none';
+    function updateLayout() {
+      // Preserve the original 960:600 canvas aspect ratio rather than stretch or crop.
+      const w = fullscreenContainer.clientWidth;
+      const h = fullscreenContainer.clientHeight;
+      const ratio = 960 / 600;
+      const fitWidth = Math.min(w, h * ratio);
+      canvas.style.width = Math.floor(fitWidth) + 'px';
+      canvas.style.height = Math.floor(fitWidth / ratio) + 'px';
+      rotate.hidden = !ready || !mobile || !portrait.matches;
+      fullscreenButton.hidden = !ready || (mobile && portrait.matches);
+    }
+    window.addEventListener('resize', updateLayout);
+    window.addEventListener('orientationchange', updateLayout);
+    if (portrait.addEventListener) portrait.addEventListener('change', updateLayout);
+    document.addEventListener('fullscreenchange', updateLayout);
+    document.addEventListener('webkitfullscreenchange', updateLayout);
+    if (window.ResizeObserver) new ResizeObserver(updateLayout).observe(fullscreenContainer);
+    updateLayout();
+
+    async function enterFullscreen() {
+      if (enteringFullscreen) return;
+      enteringFullscreen = true;
+      try {
+        if (document.fullscreenElement || document.webkitFullscreenElement) {
+          if (document.exitFullscreen) await document.exitFullscreen();
+          else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+          return;
         }
-        var div = document.createElement('div');
-        div.innerHTML = msg;
-        warningBanner.appendChild(div);
-        if (type == 'error') div.style = 'background: red; padding: 10px;';
-        else {
-          if (type == 'warning') div.style = 'background: yellow; padding: 10px;';
-          setTimeout(function() {
-            warningBanner.removeChild(div);
-            updateBannerVisibility();
-          }, 5000);
+        const request = fullscreenContainer.requestFullscreen || fullscreenContainer.webkitRequestFullscreen;
+        if (request) await request.call(fullscreenContainer);
+        if (mobile && screen.orientation && typeof screen.orientation.lock === 'function') {
+          try { await screen.orientation.lock('landscape'); } catch (e) { console.info('GPL: manual rotation required', e); }
         }
-        updateBannerVisibility();
+      } catch (e) { console.info('GPL: fullscreen unavailable', e); }
+      finally {
+        enteringFullscreen = false;
+        if (mobile && portrait.matches) hint.textContent = 'Turn on Auto-rotate and rotate your phone sideways to play.';
+        updateLayout();
       }
+    }
+    start.addEventListener('click', enterFullscreen);
+    fullscreenButton.addEventListener('click', enterFullscreen);
+    retry.addEventListener('click', () => location.reload());
 
-      var buildUrl = "Build";
-      var loaderUrl = buildUrl + "/17.loader.js";
-      var config = {
-        arguments: [],
-        dataUrl: buildUrl + "/17.data",
-        frameworkUrl: buildUrl + "/17.framework.js",
-        codeUrl: buildUrl + "/17.wasm",
-        streamingAssetsUrl: "StreamingAssets",
+    function unityShowBanner(msg, type) {
+      const banner = document.getElementById('unity-warning');
+      const div = document.createElement('div');
+      div.textContent = msg;
+      div.style.cssText = 'padding:10px;color:#111;background:' + (type === 'error' ? '#ff7777' : '#ffda55');
+      banner.appendChild(div);
+      banner.style.display = 'block';
+      if (type !== 'error') setTimeout(() => { div.remove(); if (!banner.children.length) banner.style.display = 'none'; }, 5000);
+    }
+    function showFailure(error) {
+      console.error(error);
+      loading.hidden = false;
+      status.textContent = 'Could not start the game. Please try again or use an updated browser.';
+      retry.hidden = false;
+    }
 
-        // If you have a custom web site structure, or want to place multiple Unity build instances on the same page,
-        // you can pass fullscreenElementID: "my-unity-fullscreen-container-id", in this configuration field to
-        // explicitly point to the element tree root that is displayed in fullscreen mode.
-        fullscreenElementID: "unity-fullscreen-container",
-
-        companyName: "DefaultCompany",
-        productName: "Gama Premier League",
-        productVersion: "0.1.0",
-        showBanner: unityShowBanner,
-        // errorHandler: function(err, url, line) {
-        //    alert("error " + err + " occurred at line " + line);
-        //    // Return 'true' if you handled this error and don't want Unity
-        //    // to process it further, 'false' otherwise.
-        //    return true;
-        // },
-      };
-
-      // By default, Unity keeps WebGL canvas render target size matched with
-      // the DOM size of the canvas element (scaled by window.devicePixelRatio)
-      // Set this to false if you want to decouple this synchronization from
-      // happening inside the engine, and you would instead like to size up
-      // the canvas DOM size and WebGL render target sizes yourself.
-      // config.matchWebGLToCanvasSize = false;
-
-      // If you would like all file writes inside Unity Application.persistentDataPath
-      // directory to automatically persist so that the contents are remembered when
-      // the user revisits the site the next time, uncomment the following line:
-      // config.autoSyncPersistentDataPath = true;
-      // This autosyncing is currently not the default behavior to avoid regressing
-      // existing user projects that might rely on the earlier manual
-      // JS_FileSystem_Sync() behavior, but in future Unity version, this will be
-      // expected to change.
-
-      if (/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)) {
-        // Mobile device style: fill the whole browser client area with the game canvas:
-
-        var meta = document.createElement('meta');
-        meta.name = 'viewport';
-        meta.content = 'width=device-width, height=device-height, initial-scale=1.0, user-scalable=no, shrink-to-fit=yes';
-        document.getElementsByTagName('head')[0].appendChild(meta);
-        document.querySelector("#unity-container").className = "unity-mobile";
-        canvas.className = "unity-mobile";
-
-        // To lower canvas resolution on mobile devices to gain some
-        // performance, uncomment the following line:
-        // config.devicePixelRatio = 1;
-
-
-      } else {
-        // Desktop style: Render the game canvas container in a window that can be maximized to fullscreen:
-        fullscreenContainer.style.width = "960px";
-        fullscreenContainer.style.height = "600px";
-      }
-
-
-      var script = document.createElement("script");
-      script.src = loaderUrl;
-      script.onload = () => {
-        const loadingContainer = document.querySelector("#unity-loading-container");
-        const progressBarFull = document.querySelector("#unity-progress-bar-full");
-
-        createUnityInstance(canvas, config, (progress) => {
-          if (progress < 1) {
-            loadingContainer.style.display = "block";
-            progressBarFull.style.width = 100 * progress + "%";
-          } else {
-            loadingContainer.style.display = "none";
-          }
-        }).then((unityInstance) => {
-                document.querySelector("#unity-fullscreen-button").onclick = () => {
-                  unityInstance.SetFullscreen(1);
-                };
-
-              }).catch((message) => {
-                alert(message);
-              });
-            };
-
-      document.body.appendChild(script);
-
-    </script>
-  </body>
+    const buildUrl = 'Build';
+    const loaderUrl = buildUrl + '/17.loader.js';
+    const config = {
+      arguments: [],
+      dataUrl: buildUrl + '/17.data',
+      frameworkUrl: buildUrl + '/17.framework.js',
+      codeUrl: buildUrl + '/17.wasm',
+      streamingAssetsUrl: 'StreamingAssets',
+      fullscreenElementID: 'unity-fullscreen-container',
+      companyName: 'DefaultCompany',
+      productName: 'Gama Premier League',
+      productVersion: '0.1.0',
+      showBanner: unityShowBanner
+    };
+    // Limit render resolution on phones for better GPU/memory performance.
+    if (mobile) config.devicePixelRatio = 1;
+    const script = document.createElement('script');
+    script.src = loaderUrl;
+    script.onerror = () => showFailure(new Error('Unity loader failed to load'));
+    script.onload = () => {
+      createUnityInstance(canvas, config, (value) => {
+        const percent = Math.max(0, Math.min(100, Math.round(value * 100)));
+        progress.style.width = percent + '%';
+        progress.parentElement.setAttribute('aria-valuenow', String(percent));
+        status.textContent = percent === 100 ? 'Starting game…' : 'Loading game… ' + percent + '%';
+      }).then(() => {
+        ready = true;
+        loading.hidden = true;
+        updateLayout();
+      }).catch(showFailure);
+    };
+    document.body.appendChild(script);
+  </script>
+</body>
 </html>
