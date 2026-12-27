@@ -58,7 +58,7 @@
         <img class="nara-logo" src="TemplateData/narammala-logo.png" alt="නාරම්මල Cricket Mania — Powered by Anja">
         <div class="gpl-track" role="progressbar" aria-label="Game loading" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="gpl-progress"></div></div>
         <p id="gpl-status">නවතම අනුවාදය පරීක්ෂා කරමින්…</p>
-        <p id="gpl-version">V2.6</p>
+        <p id="gpl-version">V3.0</p>
         <button id="gpl-retry" class="gpl-button" hidden>නැවත උත්සාහ කරන්න</button>
       </div>
       <button id="gpl-fullscreen" title="Fullscreen" aria-label="Enter or exit fullscreen" hidden>⛶</button>
@@ -145,7 +145,7 @@
 
     // A version manifest is fetched afresh on every launch. The public URL stays the same.
     // Each export receives a new release ID, so a cached shell can still locate the newest files.
-    const shellRelease = '5964bb14b60a4396967cbfc48e569141';
+    const shellRelease = '9192d8cbada24dfdbdfb1ba876d13b5f';
     function validateRelease(manifest) {
       if (!manifest || !/^[a-f0-9]{32}$/.test(manifest.buildId || '') ||
           typeof manifest.version !== 'string' || !/^[0-9]+(?:\.[0-9]+){1,3}$/.test(manifest.version)) {

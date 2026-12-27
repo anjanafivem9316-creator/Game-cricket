@@ -1,8 +1,8 @@
 {
-    "buildId": "5964bb14b60a4396967cbfc48e569141",
-    "version": "2.6",
-    "loader": "23.loader.js",
-    "data": "23.data",
-    "framework": "23.framework.js",
-    "wasm": "23.wasm"
+    "buildId": "9192d8cbada24dfdbdfb1ba876d13b5f",
+    "version": "3.0",
+    "loader": "24.loader.js",
+    "data": "24.data",
+    "framework": "24.framework.js",
+    "wasm": "24.wasm"
 }
