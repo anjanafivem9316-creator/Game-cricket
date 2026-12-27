@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="en-us">
+<html lang="si">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#102d29">
-  <title>Gama Premier League</title>
+  <title>Narammala Cricket Mania</title>
   <link rel="shortcut icon" href="TemplateData/favicon.ico">
   <link rel="stylesheet" href="TemplateData/style.css">
   <script>
@@ -30,6 +30,8 @@
     [hidden] { display: none !important; }
     .gpl-brand { font-family: Impact, 'Arial Black', sans-serif; font-size: clamp(44px, 11vw, 86px); font-style: italic; font-weight: 900; letter-spacing: .015em; color: #ffdb55; line-height: .95; text-shadow: 3px 4px #071c1a; }
     .gpl-sub { font-weight: 900; font-style: italic; font-size: clamp(15px, 4vw, 24px); margin: 9px 0 22px; letter-spacing: .05em; }
+    .nara-logo { display:block; width:min(450px,80vw); max-height:48vh; object-fit:contain; margin:0 0 18px; }
+    #gpl-rotate .nara-logo { max-height:31vh; }
     .gpl-track { width: min(330px, 80vw); height: 9px; background: #ffffff24; border-radius: 20px; overflow: hidden; }
     #gpl-progress { height: 100%; width: 0; background: #ffdb55; border-radius: 20px; transition: width .15s linear; }
     #gpl-status, #gpl-hint { margin: 13px 0; color: #e1efea; font-size: 14px; max-width: 320px; }
@@ -43,21 +45,19 @@
 <body>
   <div id="unity-container">
     <div id="unity-fullscreen-container">
-      <canvas id="unity-canvas" width="960" height="600" tabindex="-1" aria-label="Gama Premier League game"></canvas>
+      <canvas id="unity-canvas" width="960" height="600" tabindex="-1" aria-label="නාරම්මල Cricket Mania"></canvas>
       <div id="gpl-loading" role="status" aria-live="polite">
-        <div class="gpl-brand">GAMA</div>
-        <div class="gpl-sub">PREMIER LEAGUE</div>
+        <img class="nara-logo" src="TemplateData/narammala-logo.png" alt="නාරම්මල Cricket Mania — Powered by Anja">
         <div class="gpl-track" role="progressbar" aria-label="Game loading" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="gpl-progress"></div></div>
-        <p id="gpl-status">Loading game… 0%</p>
-        <button id="gpl-retry" class="gpl-button" hidden>TRY AGAIN</button>
+        <p id="gpl-status">ක්‍රීඩාව පූරණය වෙමින්… 0%</p>
+        <button id="gpl-retry" class="gpl-button" hidden>නැවත උත්සාහ කරන්න</button>
       </div>
       <div id="gpl-rotate" hidden>
-        <div class="gpl-brand">GAMA</div>
-        <div class="gpl-sub">PREMIER LEAGUE</div>
+        <img class="nara-logo" src="TemplateData/narammala-logo.png" alt="නාරම්මල Cricket Mania — Powered by Anja">
         <div id="gpl-phone" aria-hidden="true"></div>
-        <h2>Rotate your phone</h2>
-        <p id="gpl-hint">For the best cricket experience, play in landscape mode.</p>
-        <button id="gpl-start" class="gpl-button">PLAY FULLSCREEN</button>
+        <h2>දුරකථනය හරවන්න</h2>
+        <p id="gpl-hint">හොඳම අත්දැකීම සඳහා තිරය හරස් අතට හරවන්න.</p>
+        <button id="gpl-start" class="gpl-button">සම්පූර්ණ තිරයෙන් ක්‍රීඩා කරන්න</button>
       </div>
       <button id="gpl-fullscreen" title="Fullscreen" aria-label="Enter or exit fullscreen" hidden>⛶</button>
       <div id="unity-warning"></div>
@@ -119,7 +119,7 @@
       } catch (e) { console.info('GPL: fullscreen unavailable', e); }
       finally {
         enteringFullscreen = false;
-        if (mobile && portrait.matches) hint.textContent = 'Turn on Auto-rotate and rotate your phone sideways to play.';
+        if (mobile && portrait.matches) hint.textContent = 'Auto-rotate සක්‍රිය කර දුරකථනය හරස් අතට හරවන්න.';
         updateLayout();
       }
     }
@@ -139,21 +139,21 @@
     function showFailure(error) {
       console.error(error);
       loading.hidden = false;
-      status.textContent = 'Could not start the game. Please try again or use an updated browser.';
+      status.textContent = 'ක්‍රීඩාව ආරම්භ කළ නොහැක. නැවත උත්සාහ කරන්න.';
       retry.hidden = false;
     }
 
     const buildUrl = 'Build';
-    const loaderUrl = buildUrl + '/17.loader.js';
+    const loaderUrl = buildUrl + '/18.loader.js';
     const config = {
       arguments: [],
-      dataUrl: buildUrl + '/17.data',
-      frameworkUrl: buildUrl + '/17.framework.js',
-      codeUrl: buildUrl + '/17.wasm',
+      dataUrl: buildUrl + '/18.data',
+      frameworkUrl: buildUrl + '/18.framework.js',
+      codeUrl: buildUrl + '/18.wasm',
       streamingAssetsUrl: 'StreamingAssets',
       fullscreenElementID: 'unity-fullscreen-container',
       companyName: 'DefaultCompany',
-      productName: 'Gama Premier League',
+      productName: 'Narammala Cricket Mania',
       productVersion: '0.1.0',
       showBanner: unityShowBanner
     };
@@ -167,7 +167,7 @@
         const percent = Math.max(0, Math.min(100, Math.round(value * 100)));
         progress.style.width = percent + '%';
         progress.parentElement.setAttribute('aria-valuenow', String(percent));
-        status.textContent = percent === 100 ? 'Starting game…' : 'Loading game… ' + percent + '%';
+        status.textContent = percent === 100 ? 'ක්‍රීඩාව ආරම්භ වෙමින්…' : 'ක්‍රීඩාව පූරණය වෙමින්… ' + percent + '%';
       }).then(() => {
         ready = true;
         loading.hidden = true;
