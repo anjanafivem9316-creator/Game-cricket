@@ -1,8 +1,8 @@
 {
-    "buildId": "a295d634bb5847fe97b3e3c3555ba07a",
-    "version": "2.2",
-    "loader": "20.loader.js",
-    "data": "20.data",
-    "framework": "20.framework.js",
-    "wasm": "20.wasm"
+    "buildId": "421cc61632e545a1a406cc40b723d79e",
+    "version": "2.4",
+    "loader": "21.loader.js",
+    "data": "21.data",
+    "framework": "21.framework.js",
+    "wasm": "21.wasm"
 }
